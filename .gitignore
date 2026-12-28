@@ -1,0 +1,17 @@
+# Local state and credentials
+*.sqlite3*
+*.sqlite*
+*.db
+*.db-*
+.env
+.env.*
+.streamlit/secrets.toml
+*.log
+*.zip
+
+# Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
