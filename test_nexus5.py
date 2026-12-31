@@ -137,6 +137,27 @@ class Bundles(unittest.TestCase):
         self.site["app.js"]="const x = ;"
         self.assertIn("JS syntax",str(n.targets.web_checks(self.site)))
 
+    @unittest.skipUnless(n.shutil.which("node"),"Node required")
+    def test_checks_require_stylesheet_and_script_tags(self):
+        examples=[
+            ('<link rel="stylesheet" href="styles.css">', '<link rel="preload" href="styles.css" as="style">', "styles.css"),
+            ('<link rel="stylesheet" href="styles.css">', '<img src="styles.css">', "styles.css"),
+            ('<script defer src="app.js"></script>', '<img src="app.js">', "app.js"),
+        ]
+        for original,replacement,asset in examples:
+            with self.subTest(replacement=replacement):
+                site=dict(self.site)
+                site["about.html"]=site["about.html"].replace(original,replacement)
+                problems=n.targets.web_checks(site)
+                expected={"styles.css":"Missing stylesheet link", "app.js":"Missing script tag"}[asset]
+                self.assertTrue(any("about.html" in error and expected in error and asset in error
+                                    for error in problems),problems)
+
+    @unittest.skipUnless(n.shutil.which("node"),"Node required")
+    def test_checks_accept_case_insensitive_stylesheet_relation(self):
+        self.site["index.html"]=self.site["index.html"].replace('rel="stylesheet"','rel="StyleSheet"')
+        self.assertEqual(n.targets.web_checks(self.site),[])
+
     def test_preview_is_inert(self):
         import base64,re
         self.site["index.html"]=self.site["index.html"].replace("<main>",'<main><script>foo()</script><img src="https://invalid/">')

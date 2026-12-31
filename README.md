@@ -20,7 +20,7 @@ docker pull python:3.11-slim
 
 The launcher opens [the dashboard](http://127.0.0.1:8503) in Chrome if installed. Keep the terminal open. To stop the dashboard, press Ctrl+C after pausing or finishing your build.
 
-The health check reports `False` before the dashboard starts. The 16 offline tests use temporary databases and test doubles. They do not call Ollama or Docker. Node.js is required for the JavaScript check.
+The health check reports `False` before the dashboard starts. The offline tests use temporary databases and test doubles. They do not call Ollama or Docker. Node.js is required for the JavaScript checks.
 
 ## Try a first build
 
@@ -32,7 +32,7 @@ Select **Start project**. Review the generated code and tests. Check that 0 retu
 
 ## Project types
 
-- Website in Fast mode builds a searchable collection with Home, Explore and About pages. Qwen supplies the text and selects a theme. Full mode writes a custom single-page HTML, CSS and JavaScript app. Node.js on PATH is required for syntax checking. Checked means the static checks passed. Review the files and test behavior separately. The preview renders a limited layout without active scripts or forms.
+- Website in Fast mode builds a searchable collection with Home, Explore and About pages. Qwen supplies the text and selects a theme. Full mode writes a custom single-page HTML, CSS and JavaScript app. Each page must link styles.css as a stylesheet and reference app.js in a script tag. Node.js on PATH is required for syntax checking. Checked means the static checks passed. Review the files and test behavior separately. The preview renders a limited layout without active scripts or forms.
 - Web app generates a Python module plus a local form, JSON API, CLI and tests. After reviewing the extracted code, use python server.py in an isolated environment and visit http://127.0.0.1:8765 on that same machine. This is a local demo server.
 - Python CLI creates a command-line interface for your functions. Run python cli.py to see the available operations. In Web app and Python CLI modes ask for named parameters, simple JSON input and JSON-compatible results. The **Try it** button runs a single operation inside a fresh Docker container.
 - Python function creates main.py and test_main.py with documentation.

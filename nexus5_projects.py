@@ -305,8 +305,14 @@ class Scan(HTMLParser):
         if "action" in attrs and attrs["action"]: self.errors.append("Use local form handling.")
         for k in ["src","poster","srcset"]+(["href"] if tag!="a" else []):
             if k in attrs:
-                if attrs[k] not in ("styles.css","app.js"): self.errors.append("Unexpected asset "+str(attrs[k])[:90])
-                else: self.assets.add(attrs[k])
+                value=attrs[k]
+                if (tag=="link" and k=="href" and value=="styles.css"
+                        and "stylesheet" in (attrs.get("rel") or "").lower().split()):
+                    self.assets.add(value)
+                elif tag=="script" and k=="src" and value=="app.js":
+                    self.assets.add(value)
+                else:
+                    self.errors.append("Unexpected asset reference "+str(value)[:90])
 
 def web_checks(files):
     errors=[]
@@ -321,7 +327,8 @@ def web_checks(files):
         pages[name]=p
         for tag in ("title","body","h1"):
             if tag not in p.tags: p.errors.append("Missing "+tag)
-        if p.assets!={"styles.css","app.js"}: p.errors.append("Missing CSS or JS reference.")
+        if "styles.css" not in p.assets: p.errors.append('Missing stylesheet link to styles.css.')
+        if "app.js" not in p.assets: p.errors.append('Missing script tag for app.js.')
         errors.extend(name+": "+msg for msg in p.errors)
     for name,p in pages.items():
         for href in p.links:
